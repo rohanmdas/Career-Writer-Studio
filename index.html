@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Writer Studio — Personal Resume, CV & SOP Workspace</title>
+<style>
+  :root {
+    --bg: #e6e9ec;
+    --panel: #ffffff;
+    --surface: #f4f6f8;
+    --petrol: #0e5274;
+    --petrol-dark: #0a3f5a;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
+    --accent: #0e5274;
+    --green: #0f766e;
+    --text: #1e293b;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; background: var(--petrol); color: #ffffff;
+    border-bottom: 1px solid var(--petrol-dark); gap: 12px; flex-wrap: wrap;
+  }
+  .brand {
+    font-weight: 700; font-size: 14.5px; color: #ffffff;
+    letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px;
+  }
+  .tabs {
+    display: flex; gap: 6px; align-items: center;
+    background: rgba(255, 255, 255, 0.12); padding: 3px;
+    border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  button {
+    cursor: pointer; border: 1px solid var(--border);
+    background: #ffffff; color: #1e293b;
+    padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #f1f5f9; border-color: var(--petrol); }
+  .topbar button {
+    background: rgba(255,255,255,0.14); color: #ffffff; border-color: rgba(255,255,255,0.28);
+  }
+  .topbar button:hover { background: rgba(255,255,255,0.24); }
+  .topbar button.active { background: #ffffff; color: var(--petrol); border-color: #ffffff; }
+  button.primary, .topbar button.primary {
+    background: #ffffff; color: var(--petrol); border: 1px solid var(--petrol); font-weight: 700;
+  }
+  .modal button.primary, .sidebar button.primary, .chat-box button.primary {
+    background: var(--petrol); color: #ffffff; border-color: var(--petrol);
+  }
+  .modal button.primary:hover, .sidebar button.primary:hover { background: var(--petrol-dark); }
+  .fmt-bar {
+    display: flex; align-items: center; gap: 8px; padding: 7px 20px;
+    background: #ffffff; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; font-size: 12px;
+  }
+  .fmt-bar select {
+    background: #ffffff; color: #1e293b; border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; outline: none;
+  }
+  .fmt-bar button { padding: 4px 10px; font-size: 12px; }
+  .zoom-bar {
+    position: absolute; top: 14px; right: 18px; z-index: 50;
+    display: inline-flex; align-items: center; gap: 2px;
+    background: #ffffff; border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px 8px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  }
+  .zoom-bar button { border: none; background: transparent; padding: 3px 7px; font-size: 13px; color: var(--petrol); }
+  .status {
+    font-size: 11.5px; color: #0f766e; font-weight: 600;
+    background: #ecfdf5; border: 1px solid #a7f3d0;
+    padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .main { display: flex; flex: 1; overflow: hidden; }
+  .doc-area {
+    position: relative; flex: 1; overflow-y: auto; padding: 28px 24px 60px;
+    display: flex; justify-content: center; background: var(--bg);
+  }
+  .paper-wrap { transform-origin: top center; transition: transform 0.16s ease; }
+  .paper {
+    width: 210mm; min-height: 297mm; background: #ffffff; color: #0f172a;
+    padding: 11mm 13mm; border-radius: 4px; line-height: 1.35;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12), 0 0 0 1px #cbd5e1;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  }
+  .paper h1 { text-align: center; font-size: 18px; margin: 0 0 2px; }
+  .paper .sub { text-align: center; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 2px; }
+  .paper .meta { text-align: center; font-size: 10.5px; color: #475569; margin-bottom: 4px; }
+  .paper h2 { font-size: 11.5px; text-transform: uppercase; border-bottom: 1.5px solid #0f172a; padding-bottom: 2px; margin: 10px 0 4px; }
+  .paper p { font-size: 10.8px; margin: 3px 0; color: #1e293b; }
+  .paper li { font-size: 10.6px; margin: 2px 0 2px 16px; color: #334155; }
+  [contenteditable="true"]:hover { outline: 1px dashed var(--petrol); border-radius: 3px; }
+  [contenteditable="true"]:focus { outline: 2px solid var(--petrol); background: #f8fafc; border-radius: 3px; }
+  .sidebar {
+    width: 315px; background: #ffffff;
+    border-left: 1px solid var(--border); padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+  }
+  .sidebar h3 { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--petrol); }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .comment-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 10px; font-size: 12px; line-height: 1.4; color: #1e293b;
+  }
+  .comment-card .del { float: right; color: #dc2626; cursor: pointer; font-weight: 700; }
+  textarea, input {
+    width: 100%; background: #ffffff; color: #1e293b;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 10px; font-family: inherit; font-size: 12px; outline: none;
+  }
+  textarea:focus, input:focus { border-color: var(--petrol); }
+  .sel-btn {
+    position: fixed; display: none; background: var(--petrol); color: #ffffff;
+    border: none; border-radius: 999px; padding: 6px 14px; font-size: 12px;
+    font-weight: 700; box-shadow: 0 6px 18px rgba(14,82,116,0.35); z-index: 2000;
+  }
+  .inline-pop {
+    position: fixed; background: #ffffff; border: 1px solid var(--petrol);
+    border-radius: 10px; padding: 12px; width: 300px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.2); z-index: 2001;
+    display: none; flex-direction: column; gap: 8px;
+  }
+  .inline-pop.open { display: flex; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px); display: none; align-items: center;
+    justify-content: center; z-index: 3000;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #ffffff; color: #1e293b; border: 1px solid var(--border);
+    border-radius: 12px; width: 560px; max-width: 92vw; max-height: 84vh;
+    padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto; box-shadow: 0 20px 50px rgba(15,23,42,0.25);
+  }
+  .skill-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; display: flex;
+    justify-content: space-between; align-items: center; font-size: 12.5px; color: #1e293b;
+  }
+  .fab {
+    position: fixed; bottom: 22px; right: 22px;
+    background: var(--petrol); color: #ffffff;
+    border: none; border-radius: 999px; padding: 12px 20px;
+    font-weight: 700; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(14, 82, 116, 0.35); z-index: 1000;
+  }
+  .fab:hover { background: var(--petrol-dark); }
+  .chat-box {
+    position: fixed; bottom: 78px; right: 22px; width: 380px; max-height: 500px;
+    background: #ffffff; border: 1px solid var(--border);
+    border-radius: 12px; box-shadow: 0 16px 44px rgba(15,23,42,0.2);
+    display: none; flex-direction: column; overflow: hidden; z-index: 1000;
+  }
+  .chat-box.open { display: flex; }
+  .chat-head {
+    padding: 12px 16px; background: var(--petrol); color: #ffffff;
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;
+  }
+  .chat-log { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 12px; background: #f8fafc; }
+  .msg { padding: 9px 12px; border-radius: 10px; line-height: 1.45; }
+  .msg.ai { background: #ffffff; color: #1e293b; align-self: flex-start; border: 1px solid var(--border); }
+  .msg.user { background: var(--petrol); color: #ffffff; align-self: flex-end; }
+  .chat-foot { padding: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; background: #ffffff; }
+  .toast { position:fixed; top:14px; left:50%; transform:translate(-50%,-16px); background:#059669; color:#ffffff; border:1px solid #10b981; padding:10px 20px; border-radius:999px; font-size:13px; font-weight:700; box-shadow:0 10px 28px rgba(5,150,105,0.35); opacity:0; transition:all .22s ease; pointer-events:none; z-index:4000; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  
+  body.dark {
+    --bg: #07090f; --panel: #0e131f; --surface: #151c2c;
+    --border: rgba(148,163,184,0.18); --border-strong: rgba(148,163,184,0.3);
+    --text: #e2e8f0; --muted: #94a3b8;
+  }
+  body.dark .fmt-bar, body.dark .sidebar, body.dark .left-sidebar, body.dark .modal, body.dark .chat-box, body.dark .chat-foot, body.dark .inline-pop { background: #0e131f; color: #e2e8f0; border-color: rgba(148,163,184,0.18); }
+  body.dark .fmt-bar select, body.dark button, body.dark input, body.dark textarea { background: #151c2c; color: #e2e8f0; border-color: rgba(148,163,184,0.25); }
+  body.dark .comment-card, body.dark .skill-item, body.dark .msg.ai { background: #151c2c; color: #e2e8f0; }
+  body.dark .chat-log { background: #090d16; }
+  body.dark .zoom-bar { background: #0e131f; }
+  body.dark .sidebar h3, body.dark .left-sidebar h3 { color: #38bdf8; }
+  .left-sidebar {
+    width: 270px; background: #ffffff; border-right: 1px solid var(--border);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+  }
+  .left-sidebar.collapsed, .sidebar.collapsed { display: none; }
+  .left-sidebar h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--petrol); }
+
+  
+  .gear-wrap { position: relative; display: inline-block; }
+  .gear-menu {
+    position: absolute; right: 0; top: 40px; width: 215px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px; display: none; flex-direction: column; gap: 4px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22); z-index: 2500;
+  }
+  .gear-menu.open { display: flex; }
+  .gear-menu button {
+    width: 100%; text-align: left; background: transparent; color: var(--text);
+    border: none; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+  }
+  .gear-menu button:hover { background: var(--surface); color: var(--petrol); }
+
+  
+  body, .topbar, .fmt-bar, .sidebar, .left-sidebar, .modal, .chat-box, button, input, textarea {
+    transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+  .modal-bg { opacity: 0; pointer-events: none; display: flex !important; transition: opacity 0.22s ease; }
+  .modal-bg.open { opacity: 1; pointer-events: auto; }
+  .modal-bg .modal { transform: translateY(12px) scale(0.97); transition: transform 0.22s cubic-bezier(.2,.8,.2,1); }
+  .modal-bg.open .modal { transform: translateY(0) scale(1); }
+  .gear-menu { opacity: 0; transform: translateY(-6px) scale(0.97); pointer-events: none; display: flex !important; transition: opacity 0.18s ease, transform 0.18s ease; }
+  .gear-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+  @media print { .topbar, .fmt-bar, .sidebar, .left-sidebar, .fab, .chat-box, .sel-btn, .inline-pop, .zoom-bar, .toast { display: none !important; } .doc-area { padding: 0; background: #fff; } .paper { box-shadow: none; width: 100%; padding: 8mm; } }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Career Writer Studio </div>
+    <div class="tabs">
+      <button id="t-resume" class="active" onclick="switchTab('resume')">1-Page Resume</button>
+      <button id="t-cv" onclick="switchTab('cv')">2-Page CV</button>
+      <button id="t-sop" onclick="switchTab('sop')">SOP / Cover Note</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="theme-btn" onclick="toggleTheme()" title="Switch Light / Dark Theme" style="font-size:15px;padding:6px 11px;">🌙</button>
+      <div class="gear-wrap">
+      <button onclick="toggleGear(event)" title="Settings &amp; Tools" style="font-size:15px;padding:6px 11px;">⚙️</button>
+      <div class="gear-menu" id="gear-menu">
+        <button onclick="toggleGear();openSkills()">🧠 Skills (<span id="skill-count">0</span>)</button>
+        <button onclick="toggleGear();toggleStyle()">✍️ Voice Lab (<span id="style-count">0</span>)</button>
+        <button onclick="toggleGear();toggleTpls()">📄 Templates</button>
+        <button onclick="toggleGear();toggleCloud()">☁️ Cloud Sync</button>
+        <button onclick="toggleGear();openAI()">🔌 AI API Pool</button>
+        <button onclick="toggleGear();document.getElementById('app-update-in').click()">⬆️ Update App</button>
+      </div>
+      <input type="file" id="app-update-in" accept=".zip" style="display:none" onchange="applyAppUpdate(this)">
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="fmt-bar">
+    <button onclick="saveAll()" title="Saves: Resume/CV/SOP drafts, pinned comments, AI API keys & pool, Voice Lab profile, templates & formatting to memory/" style="background:#065f46;border-color:#34d399;">💾 Save</button>
+    <button onclick="document.execCommand('undo');saveDocs();" title="Undo">↩ Undo</button>
+    <button onclick="document.execCommand('redo');saveDocs();" title="Redo">↪ Redo</button>
+    <span style="color:#334155;">|</span>
+    <select id="fmt-font" onchange="applyFormat()">
+      <option value="Calibri, Arial, sans-serif">Calibri (ATS Standard)</option>
+      <option value="Arial, Helvetica, sans-serif">Arial (Clean Sans)</option>
+      <option value="Georgia, serif">Georgia (Executive Serif)</option>
+      <option value="'Times New Roman', serif">Times New Roman (Classic)</option>
+    </select>
+    <select id="fmt-size" onchange="applyFormat()">
+      <option value="compact">Compact (1-Page Fit)</option>
+      <option value="standard" selected>Standard (10.5pt)</option>
+      <option value="executive">Executive (11pt)</option>
+    </select>
+    <span style="color:#334155;">|</span>
+    <button onclick="document.execCommand('bold');saveDocs();"><b>B</b></button>
+    <button onclick="document.execCommand('italic');saveDocs();"><i>I</i></button>
+    <button onclick="document.execCommand('underline');saveDocs();"><u>U</u></button>
+    <span style="color:#cbd5e1;">|</span>
+    <button class="primary" onclick="window.print()" title="Print or Save as PDF">🖨️ Print / Save PDF</button>
+  </div>
+
+  <button id="expand-left-btn" onclick="toggleRefs()" title="Expand Reference Resumes & Links" style="display:none;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:200;padding:12px 6px;border-radius:0 8px 8px 0;background:var(--petrol);color:#fff;border:none;box-shadow:0 4px 12px rgba(0,0,0,0.2);">▶</button>
+  <button id="expand-right-btn" onclick="toggleRight()" title="Expand Comments Panel" style="display:none;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:200;padding:12px 6px;border-radius:8px 0 0 8px;background:var(--petrol);color:#fff;border:none;box-shadow:0 4px 12px rgba(0,0,0,0.2);">◀</button>
+  <div class="main">
+    <div class="left-sidebar" id="left-refs">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>📎 Reference Resumes &amp; Links</h3>
+        <button onclick="toggleRefs()" title="Minimize panel" style="padding:2px 7px;font-size:11px;">◀</button>
+      </div>
+      <div class="hint">Upload reference CVs (.pdf/.docx/.md) or save JD / best-practice links:</div>
+      <input type="file" id="ref-file" onchange="uploadRefFile()">
+      <div style="display:flex;gap:6px;">
+        <input id="ref-url" placeholder="Paste JD or best-practice URL...">
+        <button class="primary" onclick="addRefLink()" style="padding:6px 10px;">+</button>
+      </div>
+      <div id="ref-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+    <div class="doc-area" id="doc-area">
+      <div class="zoom-bar">
+        <button onclick="setZoom(-10)" title="Zoom out">−</button>
+        <button id="zoom-val" onclick="setZoom(0)" title="Click to reset to 100%" style="min-width:46px;padding:3px 6px;color:#e2e8f0;">100%</button>
+        <button onclick="setZoom(10)" title="Zoom in">+</button>
+      </div>
+      <div class="paper-wrap" id="paper-wrap">
+        <div id="doc-resume" class="paper"></div>
+        <div id="doc-cv" class="paper" style="display:none"></div>
+        <div id="doc-sop" class="paper" style="display:none"></div>
+      </div>
+    </div>
+    <div class="sidebar" id="right-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:var(--muted);font-weight:600;">COMMENTS PANEL</span><button onclick="toggleRight()" title="Minimize panel" style="padding:2px 7px;font-size:11px;">▶</button></div>
+      <div id="save-status" class="status">✓ Local Memory Active</div>
+      <h3>General &amp; Pinned Comments</h3>
+      <div class="hint">Highlight any text on the page to comment on it, or add a general note below:</div>
+      <textarea id="gen-comment" style="min-height:46px" placeholder="Add a general comment or job link..."></textarea>
+      <button onclick="addGeneralComment()">+ Add General Comment</button>
+      <div id="comment-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+      
+    </div>
+  </div>
+
+  <!-- Floating Selection Comment Pill & Popover -->
+  <button id="sel-btn" class="sel-btn" onmousedown="openPop(event)">💬 Comment</button>
+  <div id="inline-pop" class="inline-pop">
+    <div id="pop-quote" style="font-size:11px;color:#38bdf8;border-left:2px solid #38bdf8;padding-left:6px;max-height:42px;overflow:hidden;"></div>
+    <textarea id="pop-in" style="min-height:54px" placeholder="Write feedback for this exact selection..."></textarea>
+    <div style="display:flex;gap:6px;justify-content:flex-end;">
+      <button onclick="closePop()">Cancel</button>
+      <button class="primary" onclick="savePopComment()">Pin Comment</button>
+    </div>
+  </div>
+
+  <!-- Skills Manager Modal -->
+  <div id="skills-modal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">AI Skills Library (skills/*.md)</h3>
+        <button onclick="closeSkills()">✕</button>
+      </div>
+      <div class="hint">Upload skill files or folders below, then toggle which skills are <b>Active</b> on the platform.</div>
+      <div style="font-size:12.5px;font-weight:700;">Upload Multiple Skill Files (.md / .txt)</div>
+      <input type="file" id="skill-file-in" accept=".md,.txt" multiple onchange="uploadSkillFiles(this)" style="padding:5px;font-size:11.5px;">
+      <div style="font-size:12.5px;font-weight:700;margin-top:2px;">Or Upload an Entire Skills Folder</div>
+      <input type="file" id="skill-folder-in" webkitdirectory directory multiple onchange="uploadSkillFiles(this)" style="padding:5px;font-size:11.5px;">
+      <div style="font-size:12.5px;font-weight:700;margin-top:2px;">Or Paste New Skill (.md)</div>
+      <input id="new-skill-name" placeholder="Skill filename (e.g., cover-letter-skill.md)">
+      <textarea id="new-skill-body" style="min-height:70px" placeholder="Paste Markdown skill instructions here..."></textarea>
+      <button class="primary" onclick="addSkill()">+ Save Skill to Folder</button>
+      <hr style="border-color:#1f2937;width:100%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12.5px;font-weight:700;">Uploaded Skills &amp; Status</span>
+        <span id="skills-summary" class="hint"></span>
+      </div>
+      <div id="skills-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- AI API Settings Modal (Free & Open-Source Models) -->
+  <div id="ai-modal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Connect Free &amp; Open-Source AI APIs</h3>
+        <button onclick="closeAICfg()">✕</button>
+      </div>
+      <div class="hint">Get free API keys:
+        <a href="https://console.groq.com/keys" target="_blank" style="color:#38bdf8;">Groq ↗</a> ·
+        <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#38bdf8;">Google Gemini ↗</a> ·
+        <a href="https://openrouter.ai/keys" target="_blank" style="color:#38bdf8;">OpenRouter ↗</a> ·
+        <a href="https://z.ai/manage-apikey/apikey-list" target="_blank" style="color:#38bdf8;">Z.ai (GLM) ↗</a> ·
+        <a href="https://ollama.com/download" target="_blank" style="color:#38bdf8;">Ollama (Local) ↗</a>
+      </div>
+      <label style="font-size:12px;font-weight:600;">Preset Provider</label>
+      <select id="ai-provider" onchange="applyPreset()" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:8px;font-size:12px;">
+        <option value="ollama">Ollama (Local Free Open-Source — No Key Needed)</option>
+        <option value="groq">Groq (Free Tier — Llama 3.3 70B)</option>
+        <option value="openrouter">OpenRouter (Free Open-Source Models)</option>
+        <option value="gemini">Google Gemini (Free Tier)</option>
+        <option value="zai">Z.ai (GLM-4.5-Flash — OpenAI Compatible)</option>
+        <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+      </select>
+      <label style="font-size:12px;font-weight:600;">API Endpoint URL</label>
+      <input id="ai-url" placeholder="http://localhost:11434/v1/chat/completions">
+      <label style="font-size:12px;font-weight:600;">Model Name</label>
+      <input id="ai-model" placeholder="llama3.2">
+      <label style="font-size:12px;font-weight:600;">API Key (leave blank for local Ollama)</label>
+      <input id="ai-key" type="password" placeholder="gsk_... or sk-or-... (optional for Ollama)">
+      <div id="ai-test-out" class="hint" style="min-height:18px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="testAICfg()" style="flex:1;">Test Connection</button>
+        <button class="primary" onclick="addToPool()" style="flex:1;">+ Add to Auto-Failover Pool</button>
+      </div>
+      <hr style="border-color:#1f2937;width:100%;margin:4px 0;">
+      <div style="font-size:12px;font-weight:700;">Active Auto-Failover Pool (tries #1 -> #2 -> #3 automatically):</div>
+      <div id="ai-pool-list" style="display:flex;flex-direction:column;gap:5px;font-size:12px;"></div>
+    </div>
+  </div>
+
+  
+  <!-- Floating Bottom-Right AI Assistant -->
+  <button class="fab" onclick="toggleChat()">💬 Arena AI Assistant</button>
+  <div id="chat-box" class="chat-box">
+    <div class="chat-head">
+      <span>Arena Career AI (Memory + Skills)</span>
+      <span style="cursor:pointer" onclick="toggleChat()">✕</span>
+    </div>
+    <div id="chat-log" class="chat-log">
+      <div class="msg ai">Loaded <b>profile_memory.json</b> + active skills (<b>resume-builder.md</b>). Highlight any text to comment, edit inline, then click <b>Send Feedback & Edits to AI</b>.</div>
+    </div>
+    <div class="chat-foot">
+      <select id="chat-model-pick" style="width:100%;padding:5px 8px;border-radius:6px;border:1px solid var(--border);font-size:11.5px;"><option value="auto">🤖 Auto-Balance AI (Credit &amp; Score Smart)</option></select>
+      <textarea id="chat-in" style="min-height:48px" placeholder="Add an instruction (e.g., apply Harvard XYZ bullets)..."></textarea>
+      <div style="display:flex;gap:6px;">
+        <button onclick="teachRule()" title="Save a permanent preference to memory/learned_rules.json" style="flex:1;font-size:11.5px;">🧠 Save as AI Rule</button>
+        <button class="primary" onclick="sendFeedback()" style="flex:1.4;">Send Feedback to AI</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-bg" id="style-modal">
+    <div class="modal" style="width:620px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">✍️ Personal Voice Lab</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <label style="font-size:11.5px;display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="vl-enabled" checked onchange="toggleVoiceEnabled()" style="width:auto;"> Use in AI Drafts</label>
+          <button onclick="toggleStyle()" title="Minimize">—</button>
+          <button onclick="toggleStyle()" title="Close">✕</button>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;">
+          <b>AI Language Style Learning Progress</b>
+          <span id="vl-prog-txt" style="color:#38bdf8;">0 / 15 samples collected (0%)</span>
+        </div>
+        <div style="height:7px;background:#cbd5e1;border-radius:999px;overflow:hidden;">
+          <div id="vl-prog-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#0e5274,#0f766e);transition:width .25s;"></div>
+        </div>
+        <div id="vl-metrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;font-size:11px;">
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 7px;"><div class="hint" style="font-size:10px;">Words Learned</div><b id="vm-words">0</b></div>
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 7px;"><div class="hint" style="font-size:10px;">Vocabulary</div><b id="vm-vocab">0 terms</b></div>
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 7px;"><div class="hint" style="font-size:10px;">Modulation</div><b id="vm-mod">—</b></div>
+          <div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 7px;"><div class="hint" style="font-size:10px;">Sentiment</div><b id="vm-sent">—</b></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center;">
+        <div style="text-align:center;">
+          <svg id="vl-pentagon" viewBox="0 0 220 210" width="215" height="205"></svg>
+          <div id="vl-words" class="hint" style="font-size:11px;margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:11.5px;color:#94a3b8;font-weight:700;">Adjust / Correct Interpretation:</div>
+          <label class="hint">Formal ↔ Casual <input type="range" min="10" max="100" id="d-formal" oninput="correctVoice()"></label>
+          <label class="hint">Serious ↔ Playful <input type="range" min="10" max="100" id="d-serious" oninput="correctVoice()"></label>
+          <label class="hint">Respectful ↔ Direct <input type="range" min="10" max="100" id="d-direct" oninput="correctVoice()"></label>
+          <label class="hint">Matter-of-fact ↔ Enthusiastic <input type="range" min="10" max="100" id="d-enthusiastic" oninput="correctVoice()"></label>
+          <label class="hint">Concise ↔ Expressive <input type="range" min="10" max="100" id="d-rhythm" oninput="correctVoice()"></label>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:7px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;">
+            <span>Voice Style Blend (Partial ↔ Complete User Style)</span>
+            <span id="vl-blend-txt" style="color:var(--petrol);">75% My Style / 25% ATS Polish</span>
+          </div>
+          <input type="range" min="0" max="100" value="75" id="vl-blend" oninput="updateBlend()">
+        </div>
+        <div style="font-size:12px;font-weight:700;">Deep Voice Round (Target: 300–500 words each for rich style learning)</div>
+        <div style="display:flex;justify-content:space-between;"><span id="vl-q1-lbl" class="hint"></span><span id="wc-1" class="hint">0 / 300–500 words</span></div>
+        <textarea id="vl-q1" rows="4" oninput="updWC(1)" placeholder="Write naturally (aim for 300–500 words)..."></textarea>
+        <div style="display:flex;justify-content:space-between;"><span id="vl-q2-lbl" class="hint"></span><span id="wc-2" class="hint">0 / 300–500 words</span></div>
+        <textarea id="vl-q2" rows="4" oninput="updWC(2)" placeholder="Write naturally (aim for 300–500 words)..."></textarea>
+        <div style="display:flex;justify-content:space-between;"><span id="vl-q3-lbl" class="hint"></span><span id="wc-3" class="hint">0 / 300–500 words</span></div>
+        <textarea id="vl-q3" rows="4" oninput="updWC(3)" placeholder="Write naturally (aim for 300–500 words)..."></textarea>
+        <button class="primary" onclick="submitVoiceRound()">Save 3 Answers &amp; Update Graph</button>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:8px;">
+        <div class="hint" style="margin-bottom:5px;">Or upload existing writing samples (.docx / .pdf / .txt):</div>
+        <input type="file" id="style-file" accept=".docx,.pdf,.txt,.md" onchange="uploadStyleFile()">
+        <div id="style-list" style="display:flex;flex-direction:column;gap:5px;margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-bg" id="tpl-modal">
+    <div class="modal" style="width:520px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">📄 Resume Templates</h3>
+        <div style="display:flex;gap:6px;">
+          <button onclick="undoTemplate()">↩ Undo Layout</button>
+          <button onclick="restoreOriginalTemplate()">↺ Restore Original</button>
+          <button onclick="toggleTpls()">✕</button>
+        </div>
+      </div>
+      <div class="hint">Click any template to restyle your live 1-page resume instantly—your wording, facts, section order, and comments stay untouched.</div>
+      <div style="display:flex;gap:6px;">
+        <input id="tpl-name" placeholder="Template name (e.g. Executive Clean)">
+        <input type="file" id="tpl-file" accept=".docx,.pdf" style="width:170px;">
+        <button class="primary" onclick="uploadTemplate()">+ Add</button>
+      </div>
+      <div id="tpl-list" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+    </div>
+  </div>
+
+<div id="toast" class="toast"></div>
+
+  <div class="modal-bg" id="cloud-modal">
+    <div class="modal" style="width:540px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">☁️ Cloud Memory Sync (GitHub / Google Drive)</h3>
+        <button onclick="toggleCloud()">✕</button>
+      </div>
+      <div class="hint">Sync your entire <code>memory/</code> folder (drafts, comments, Voice Lab, rules, templates &amp; API pool) so you can run Career Writer Studio from any system.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><h4 style="margin:0;font-size:12px;color:var(--petrol);">Option 1: GitHub (1-Click Connect)</h4><a href="https://github.com/settings/tokens/new?scopes=repo&description=Career+Writer+Studio" target="_blank" style="font-size:11.5px;color:var(--petrol);font-weight:700;text-decoration:none;">🔑 Sign in &amp; Generate Token ↗</a></div>
+      <input id="gh-repo" placeholder="GitHub repo (e.g. username/career-studio-memory)">
+      <input id="gh-tok" type="password" placeholder="GitHub Personal Access Token (repo scope)">
+      <div style="display:flex;gap:6px;">
+        <button class="primary" onclick="runCloud('gh_push')">⬆️ Push Memory to GitHub</button>
+        <button onclick="runCloud('gh_pull')">⬇️ Pull from GitHub</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;"><h4 style="margin:0;font-size:12px;color:var(--petrol);">Option 2: Google Drive (1-Click Auto-Detect)</h4><button onclick="detectDrive()" style="padding:3px 9px;font-size:11px;">📂 Auto-Detect Drive</button></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span class="hint"><b>Google Drive Direct Cloud Sign-In</b> (works on any laptop):</span>
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="font-size:11px;color:var(--petrol);font-weight:700;text-decoration:none;">Get Free Client ID ↗</a>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="gd-cid" placeholder="Google OAuth Client ID (one-time setup)">
+        <button class="primary" onclick="googleSignIn()" style="white-space:nowrap;">🔐 Sign in with Google</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="runCloud('gdrive_api_push')">⬆️ Cloud Push to Drive</button>
+        <button onclick="runCloud('gdrive_api_pull')">⬇️ Cloud Pull from Drive</button>
+      </div>
+      <input id="gd-path" placeholder="Local Google Drive folder (e.g. ~/Google Drive/Career_Studio_Memory)">
+      <div style="display:flex;gap:6px;">
+        <button class="primary" onclick="runCloud('drive_push')">⬆️ Sync to Drive Folder</button>
+        <button onclick="runCloud('drive_pull')">⬇️ Pull from Drive Folder</button>
+      </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">
+      <h4 style="margin:2px 0;font-size:12px;color:var(--petrol);">🚀 Setup / Share App Kit (app.py + index.html + README + .gitignore)</h4>
+      <div class="hint">Moves the clean app &amp; how-to guide to your GitHub, Google Drive, or local download — your private <code>memory/</code> &amp; API keys are excluded automatically.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="primary" onclick="exportKit('github')">🚀 Push App to GitHub</button>
+        <button onclick="exportKit('drive')">📁 Save App to Drive</button>
+        <button onclick="window.location='/api/export-kit.zip'">⬇️ Download App Kit (.zip)</button>
+      </div>
+      <div id="cloud-msg" class="hint" style="margin-top:4px;font-weight:600;color:var(--petrol);"></div>
+    </div>
+  </div>
+
+<script>
+  let activeTab = 'resume';
+  let comments = [];
+  let skills = [];
+  let activeSkills = new Set();
+  let selectedQuote = '';
+  let popPos = { x: 200, y: 120 };
+  let zoom = 100;
+
+  async function init() {
+    const res = await fetch('/api/state');
+    const data = await res.json();
+    document.getElementById('doc-resume').innerHTML = data.docs.resume_html || '';
+    document.getElementById('doc-cv').innerHTML = data.docs.cv_html || '';
+    document.getElementById('doc-sop').innerHTML = data.docs.sop_html || '';
+    comments = data.docs.comments || [];
+    skills = data.skills || [];
+    skills.forEach(s => activeSkills.add(s.name));
+    renderComments();
+    renderSkills();
+    references = data.references || {links:[],files:[]};
+    learnedRules = data.learned_rules || [];
+    writingSamples = data.writing_style || []; voiceLab = data.voice_lab || voiceLab; templates = data.templates || []; renderStyle(); drawPentagon(); renderTpls(); renderRefs(); if (data.cloud_sync) { document.getElementById("gh-repo").value = data.cloud_sync.repo||""; document.getElementById("gh-tok").value = data.cloud_sync.token||""; document.getElementById("gd-path").value = data.cloud_sync.drive_path||""; }
+    if (data.ai_config) { aiConfig = data.ai_config; aiPool = Array.isArray(aiConfig.pool) ? aiConfig.pool : (aiConfig.base_url ? [aiConfig] : []); } modelScores = data.model_scores || {}; renderPool();
+  }
+
+  async function saveDocs() {
+    document.getElementById('save-status').textContent = 'Saving...';
+    await fetch('/api/save', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        resume_html: document.getElementById('doc-resume').innerHTML,
+        cv_html: document.getElementById('doc-cv').innerHTML,
+        sop_html: document.getElementById('doc-sop').innerHTML,
+        comments: comments
+      })
+    });
+    document.getElementById('save-status').textContent = 'Auto-save active';
+  }
+
+  function setZoom(delta) {
+    zoom = delta === 0 ? 100 : Math.min(160, Math.max(60, zoom + delta));
+    document.getElementById('zoom-val').textContent = zoom + '%';
+    document.getElementById('paper-wrap').style.transform = `scale(${zoom / 100})`;
+  }
+
+  function switchTab(t) {
+    activeTab = t;
+    ['resume','cv','sop'].forEach(k => {
+      document.getElementById('doc-'+k).style.display = k===t ? 'block' : 'none';
+      document.getElementById('t-'+k).classList.toggle('active', k===t);
+    });
+  }
+
+  function renderComments() {
+    document.getElementById('comment-list').innerHTML = comments.map((c,i) => `
+      <div class="comment-card">
+        <span class="del" onclick="delComment(${i})">✕</span>
+        ${c.quote ? `<div style="font-size:10.5px;color:#38bdf8;border-left:2px solid #38bdf8;padding-left:5px;margin-bottom:4px;">"${c.quote}"</div>` : ''}
+        <div>${c.text}</div>
+      </div>`).join('');
+  }
+
+  function delComment(i) { comments.splice(i,1); renderComments(); saveDocs(); }
+
+  // Text selection -> floating Comment pill
+  document.addEventListener('mouseup', () => {
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().trim() : '';
+    const btn = document.getElementById('sel-btn');
+    if (txt.length > 1 && sel.anchorNode && sel.anchorNode.parentElement.closest('.paper')) {
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      selectedQuote = txt.slice(0, 140);
+      popPos = { x: Math.min(window.innerWidth - 310, Math.max(16, rect.left)), y: Math.min(window.innerHeight - 170, Math.max(56, rect.bottom + 8)) };
+      btn.style.left = Math.max(16, rect.left + rect.width/2 - 48) + 'px';
+      btn.style.top = Math.max(52, rect.top - 34) + 'px';
+      btn.style.display = 'block';
+    } else {
+      btn.style.display = 'none';
+    }
+  });
+
+  function openPop(e) {
+    e.preventDefault();
+    document.getElementById('sel-btn').style.display = 'none';
+    document.getElementById('pop-quote').textContent = '"' + selectedQuote + '"';
+    const pop = document.getElementById('inline-pop');
+    pop.style.left = popPos.x + 'px';
+    pop.style.top = popPos.y + 'px';
+    pop.classList.add('open');
+    document.getElementById('pop-in').focus();
+  }
+  function closePop() { document.getElementById('inline-pop').classList.remove('open'); }
+  function savePopComment() {
+    const txt = document.getElementById('pop-in').value.trim();
+    if (!txt) return;
+    comments.push({ doc: activeTab, quote: selectedQuote, text: txt });
+    document.getElementById('pop-in').value = '';
+    closePop(); renderComments(); saveDocs();
+  }
+
+  // Skills Manager
+  function openSkills() { document.getElementById('skills-modal').classList.add('open'); }
+  function closeSkills() { document.getElementById('skills-modal').classList.remove('open'); }
+  function renderSkills() {
+    document.getElementById('skill-count').textContent = activeSkills.size;
+    const sumEl = document.getElementById('skills-summary');
+    if (sumEl) sumEl.textContent = `${activeSkills.size} of ${skills.length} active`;
+    document.getElementById('skills-list').innerHTML = skills.map(s => {
+      const on = activeSkills.has(s.name);
+      return `
+      <div class="skill-item">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" style="width:auto" ${on?'checked':''} onchange="toggleSkill('${s.name}')">
+          <b>${s.name}</b>
+        </label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:${on?'#064e3b':'#1f2937'};color:${on?'#34d399':'#94a3b8'};">${on?'Active':'Off'}</span>
+          <span style="color:#f87171;cursor:pointer;font-size:12px;" title="Remove skill" onclick="deleteSkill('${s.name}')">✕</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  async function deleteSkill(name) {
+    const res = await fetch('/api/skills/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name}) });
+    const data = await res.json();
+    skills = data.skills; activeSkills.delete(name); renderSkills();
+  }
+  function toggleSkill(name) { activeSkills.has(name) ? activeSkills.delete(name) : activeSkills.add(name); renderSkills(); }
+  async function addSkill() {
+    const name = document.getElementById('new-skill-name').value.trim();
+    const content = document.getElementById('new-skill-body').value.trim();
+    if (!name || !content) return;
+    const res = await fetch('/api/skills', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, content}) });
+    const data = await res.json();
+    skills = data.skills;
+    activeSkills.add(name.endsWith('.md') ? name : name + '.md');
+    document.getElementById('new-skill-name').value = '';
+    document.getElementById('new-skill-body').value = '';
+    renderSkills();
+    references = data.references || {links:[],files:[]};
+    learnedRules = data.learned_rules || [];
+    renderRefs();
+    if (data.ai_config) { aiConfig = data.ai_config; aiPool = Array.isArray(aiConfig.pool) ? aiConfig.pool : (aiConfig.base_url ? [aiConfig] : []); } renderPool();
+  }
+
+  function toggleChat() { document.getElementById('chat-box').classList.toggle('open'); }
+  async function sendFeedback() {
+    await saveDocs();
+    const msgEl = document.getElementById('chat-in');
+    const msg = msgEl.value.trim() || 'Apply my pinned comments and inline edits coherently using my active skills.';
+    msgEl.value = '';
+    const log = document.getElementById('chat-log');
+    log.innerHTML += `<div class="msg user">${msg} (${comments.length} comments · ${activeSkills.size} skills)</div>`;
+    const docEl = document.getElementById('doc-' + activeTab);
+    const docText = docEl.innerText;
+    const docHtml = docEl.innerHTML;
+    log.innerHTML += `<div class="msg ai" id="ai-thinking">⏳ Thinking with ${aiConfig.model || 'AI'}...</div>`;
+    log.scrollTop = log.scrollHeight;
+    const res = await fetch('/api/feedback', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ active_doc: activeTab, message: msg, comments: comments, active_skills: Array.from(activeSkills), doc_text: docText, doc_html: docHtml, run_live_ai: Boolean(aiPool.length > 0 || aiConfig.api_key || aiConfig.provider === 'ollama') })
+    });
+    const thinkEl = document.getElementById('ai-thinking');
+    if (thinkEl) thinkEl.remove();
+    const out = await res.json();
+    if (out.reply) {
+      const m = out.reply.match(/<<<UPDATED_DOC>>>([\s\S]*?)<<<END_DOC>>>/);
+      if (m) {
+        window._lastDocBackup = { tab: activeTab, html: docEl.innerHTML };
+        const cleanHtml = m[1].trim().replace(/^```html\s*|```$/g, '');
+        const summary = out.reply.replace(m[0], '').trim() || 'Updated your document live!';
+        docEl.innerHTML = cleanHtml;
+        await saveDocs();
+        log.innerHTML += `<div class="msg ai" style="white-space:pre-wrap;">✨ <b>Applied live (${out.used_model || 'AI'})!</b>\n${summary}\n<div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;"><button onclick="undoLastAI()" style="font-size:11px;padding:3px 8px;">↩ Undo</button><button onclick="rateModel('${out.used_model || ''}', 1, this)" style="font-size:11px;padding:3px 8px;background:#065f46;border-color:#34d399;">👍 Good</button><button onclick="rateModel('${out.used_model || ''}', -1, this)" style="font-size:11px;padding:3px 8px;background:#7f1d1d;border-color:#f87171;">👎 Weak</button></div></div>`;
+      } else {
+        log.innerHTML += `<div class="msg ai" style="white-space:pre-wrap;">${out.reply}</div>`;
+      }
+    } else {
+      log.innerHTML += `<div class="msg ai">✓ Saved to <b>memory/feedback_history.json</b>! ${out.error ? '(Live API note: ' + out.error + ') ' : ''}Configure a free API in <b>⚙️ AI API</b> or tell Arena in chat to sync.</div>`;
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  let timer;
+  document.addEventListener('input', e => { if (e.target.isContentEditable) { clearTimeout(timer); timer = setTimeout(saveDocs, 500); } });
+
+  let references = { links: [], files: [] };
+  let learnedRules = [];
+
+  function addGeneralComment() {
+    const el = document.getElementById('gen-comment');
+    if (!el.value.trim()) return;
+    comments.push({ doc: activeTab, quote: 'General Note', text: el.value.trim() });
+    el.value = ''; renderComments(); saveDocs();
+  }
+
+  async function uploadSkillFiles(input) {
+    const skip = new Set(['readme.md', 'contributing.md', 'license.md', 'changelog.md', 'code_of_conduct.md']);
+    const files = Array.from(input.files || []).filter(f => (f.name.endsWith('.md') || f.name.endsWith('.txt')) && !skip.has(f.name.toLowerCase()));
+    if (!files.length) return alert('No skill .md/.txt files found in selection.');
+    for (const file of files) {
+      const text = await file.text();
+      // Extract clean skill name from YAML frontmatter (name: xyz), or parent folder if SKILL.md
+      const fm = text.match(/^---[\s\S]*?name:\s*["']?([^"'\r\n]+)["']?/i);
+      let skillName = file.name;
+      if (fm && fm[1].trim()) {
+        skillName = fm[1].trim().replace(/[^a-zA-Z0-9._-]+/g, '-') + '.md';
+      } else if (file.name.toLowerCase() === 'skill.md' && file.webkitRelativePath) {
+        const parts = file.webkitRelativePath.split(/[\/\\]+/);
+        if (parts.length >= 2) skillName = parts[parts.length - 2].replace(/[^a-zA-Z0-9._-]+/g, '-') + '.md';
+      }
+      const res = await fetch('/api/skills', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name: skillName, content: text })
+      });
+      const data = await res.json();
+      skills = data.skills;
+      activeSkills.add(skillName);
+    }
+    renderSkills();
+    input.value = '';
+      showToast('✓ Updated: ' + (d.files || []).join(', ') + ' — reloading...');
+  }
+
+  function toggleRefs() { const c = document.getElementById("left-refs").classList.toggle("collapsed"); const b = document.getElementById("expand-left-btn"); if (b) b.style.display = c ? "block" : "none"; }
+  function renderRefs() {
+    const rc = document.getElementById("ref-count");
+    if (rc) rc.textContent = (refs.files?.length || 0) + (refs.links?.length || 0);
+    const el = document.getElementById('ref-list');
+    const fHtml = (references.files || []).map(f => `<div class="comment-card" style="padding:5px 8px;">📄 ${f}</div>`).join('');
+    const lHtml = (references.links || []).map(l => `<div class="comment-card" style="padding:5px 8px;">🔗 <a href="${l.url}" target="_blank" style="color:#38bdf8;text-decoration:none;">${l.title || l.url}</a></div>`).join('');
+    el.innerHTML = fHtml + lHtml;
+  }
+
+  async function addRefLink() {
+    const el = document.getElementById('ref-link-in');
+    const url = el.value.trim();
+    if (!url) return;
+    const res = await fetch('/api/references/link', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ title: url.replace(/^https?:\/\//,'').slice(0,38), url })
+    });
+    const data = await res.json();
+    references = data.references; el.value = ''; renderRefs();
+    if (data.ai_config) { aiConfig = data.ai_config; aiPool = Array.isArray(aiConfig.pool) ? aiConfig.pool : (aiConfig.base_url ? [aiConfig] : []); } renderPool();
+  }
+
+  function uploadRefFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      showToast('⏳ Updating folder files...');
+      const b64 = reader.result.split(',')[1];
+      const res = await fetch('/api/references/file', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name: file.name, b64 })
+      });
+      const data = await res.json();
+      references = data.references; renderRefs(); input.value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function teachRule() {
+    const el = document.getElementById('chat-in');
+    const rule = el.value.trim();
+    if (!rule) return alert('Type a preference or rule in the box first (e.g., "Always keep summary under 3 lines").');
+    const res = await fetch('/api/rules', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ rule })
+    });
+    const data = await res.json();
+    learnedRules = data.learned_rules; el.value = '';
+    const log = document.getElementById('chat-log');
+    log.innerHTML += `<div class="msg ai">🧠 Learned &amp; saved permanently to <b>memory/learned_rules.json</b> (${learnedRules.length} total rules): <i>"${rule}"</i></div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+
+
+  const PRESETS = {
+    ollama: { url: 'http://localhost:11434/v1/chat/completions', model: 'llama3.2' },
+    groq: { url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+    openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+    gemini: { url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-3.8-flash' },
+    zai: { url: 'https://api.z.ai/api/paas/v4/chat/completions', model: 'glm-4.5-flash' },
+    custom: { url: '', model: '' }
+  };
+  let aiConfig = { provider: 'ollama', base_url: PRESETS.ollama.url, model: PRESETS.ollama.model, api_key: '' };
+
+  function openAICfg() {
+    document.getElementById('ai-provider').value = aiConfig.provider || 'ollama';
+    document.getElementById('ai-url').value = aiConfig.base_url || '';
+    document.getElementById('ai-model').value = aiConfig.model || '';
+    document.getElementById('ai-key').value = aiConfig.api_key || '';
+    document.getElementById('ai-modal').classList.add('open');
+  }
+  function closeAICfg() { document.getElementById('ai-modal').classList.remove('open'); }
+  function applyPreset() {
+    const p = PRESETS[document.getElementById('ai-provider').value];
+    if (p && p.url) {
+      document.getElementById('ai-url').value = p.url;
+      document.getElementById('ai-model').value = p.model;
+    }
+  }
+
+  async function testAICfg() {
+    const out = document.getElementById('ai-test-out');
+    out.style.color = '#94a3b8';
+    out.textContent = 'Testing connection...';
+    const payload = {
+      base_url: document.getElementById('ai-url').value.trim(),
+      model: document.getElementById('ai-model').value.trim(),
+      api_key: document.getElementById('ai-key').value.trim()
+    };
+    const res = await fetch('/api/test-ai', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.ok) {
+      out.style.color = '#34d399';
+      out.textContent = '✓ Connected! Model replied: ' + data.reply;
+    } else {
+      out.style.color = '#f87171';
+      out.textContent = '✗ ' + data.error;
+    }
+  }
+
+
+  let aiPool = [];
+  function renderPool() {
+    const sel = document.getElementById('chat-model-pick');
+    if (sel) sel.innerHTML = '<option value="auto">🤖 Auto-Balance AI (Credit &amp; Score Smart)</option>' + aiPool.map(p => `<option value="${p.provider} / ${p.model}">Use: ${p.provider.toUpperCase()} · ${p.model}</option>`).join('');
+    const el = document.getElementById('ai-pool-list');
+    if (!el) return;
+    if (!aiPool.length) { el.innerHTML = '<div class="hint">No APIs in pool yet. Add Groq, Gemini, OpenRouter, or Ollama above.</div>'; return; }
+    el.innerHTML = aiPool.map((p, i) => `
+      <div class="skill-item">
+        <span><b>#${i+1} ${p.provider.toUpperCase()}</b> · ${p.model} <span style='color:#38bdf8;font-size:11px;'>${p.api_key ? '🔑 Saved' : 'Local'}</span> · <span style='color:#34d399;font-size:11px;'>${getScoreLabel(p)}</span></span>
+        <span style="color:#f87171;cursor:pointer;" onclick="removeFromPool(${i})">✕</span>
+      </div>`).join('');
+  }
+  async function addToPool() {
+    const entry = {
+      provider: document.getElementById('ai-provider').value,
+      base_url: document.getElementById('ai-url').value.trim(),
+      model: document.getElementById('ai-model').value.trim(),
+      api_key: document.getElementById('ai-key').value.trim()
+    };
+    if (!entry.base_url || !entry.model) return alert('Enter Endpoint URL and Model Name.');
+    aiPool.push(entry);
+    aiConfig = { ...entry, pool: aiPool };
+    localStorage.setItem('rohan_ai_pool', JSON.stringify(aiPool)); await fetch('/api/ai-config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(aiConfig) });
+    document.getElementById('ai-key').value = '';
+    renderPool();
+  }
+  async function removeFromPool(i) {
+    aiPool.splice(i, 1);
+    aiConfig = { ...(aiPool[0] || {}), pool: aiPool };
+    localStorage.setItem('rohan_ai_pool', JSON.stringify(aiPool)); await fetch('/api/ai-config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(aiConfig) });
+    renderPool();
+  }
+
+  async function saveAICfg() {
+    aiConfig = {
+      provider: document.getElementById('ai-provider').value,
+      base_url: document.getElementById('ai-url').value.trim(),
+      model: document.getElementById('ai-model').value.trim(),
+      api_key: document.getElementById('ai-key').value.trim()
+    };
+    localStorage.setItem('rohan_ai_pool', JSON.stringify(aiPool)); await fetch('/api/ai-config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(aiConfig) });
+    closeAICfg();
+    alert('AI API connection saved to memory/ai_config.json!');
+  }
+
+
+
+  async function undoLastAI() {
+    if (!window._lastDocBackup) return;
+    document.getElementById('doc-' + window._lastDocBackup.tab).innerHTML = window._lastDocBackup.html;
+    await saveDocs();
+    alert('Reverted last AI edit!');
+  }
+
+
+  let modelScores = {};
+  function getScoreLabel(p) {
+    const k = `${p.provider} / ${p.model}`;
+    const s = modelScores[k];
+    return s ? `👍${s.up} 👎${s.down} · score ${s.score}` : 'unrated';
+  }
+  async function rateModel(modelKey, vote, btn) {
+    if (!modelKey) return;
+    const res = await fetch('/api/rate-model', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ model_key: modelKey, vote }) });
+    const d = await res.json();
+    modelScores = d.model_scores || {};
+    renderPool();
+    if (btn) btn.textContent = vote > 0 ? '✓ Rated Good' : '✓ Rated Weak';
+  }
+  function applyFormat() {
+    const font = document.getElementById('fmt-font').value;
+    const size = document.getElementById('fmt-size').value;
+    const map = { compact: { pad:'8mm 10mm', lh:'1.24', p:'10px', li:'9.8px' }, standard: { pad:'11mm 13mm', lh:'1.35', p:'10.8px', li:'10.6px' }, executive: { pad:'13mm 15mm', lh:'1.42', p:'11.6px', li:'11.3px' } }[size];
+    document.querySelectorAll('.paper').forEach(el => {
+      el.style.fontFamily = font;
+      el.style.padding = map.pad;
+      el.style.lineHeight = map.lh;
+      el.querySelectorAll('p').forEach(x => x.style.fontSize = map.p);
+      el.querySelectorAll('li').forEach(x => x.style.fontSize = map.li);
+    });
+  }
+
+
+  function applyAppUpdate(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      showToast('⏳ Updating folder files...');
+      const b64 = reader.result.split(',')[1];
+      const res = await fetch('/api/update', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ b64 }) });
+      const d = await res.json();
+      input.value = '';
+      alert('✓ Updated: ' + (d.files || []).join(', ') + '\nYour memory/, skills/, and API keys were untouched.\nRefresh the page (or restart python3 app.py if app.py updated).');
+      setTimeout(() => { location.href = '/?v=' + Date.now(); }, d.restarting ? 1400 : 200);
+    };
+    reader.readAsDataURL(file);
+  }
+
+
+  async function saveAll() {
+    await saveDocs();
+    const fmt = { font: document.getElementById('fmt-font').value, size: document.getElementById('fmt-size').value };
+    localStorage.setItem('rohan_studio_fmt', JSON.stringify(fmt));
+    localStorage.setItem('rohan_ai_pool', JSON.stringify(aiPool));
+    await fetch('/api/ai-config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ...aiConfig, pool: aiPool }) });
+    const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); showToast('Saved · ' + t + ' (Docs, Comments, API Keys, Voice Lab & Formatting)');
+  }
+  (function restoreFmt(){
+    try {
+      const f = JSON.parse(localStorage.getItem('rohan_studio_fmt') || 'null');
+      if (f) {
+        if (f.font) document.getElementById('fmt-font').value = f.font;
+        if (f.size) document.getElementById('fmt-size').value = f.size;
+        applyFormat();
+      }
+    } catch(e){}
+  })();
+
+
+  let writingSamples = [];
+  function toggleStyle() { document.getElementById('style-modal').classList.toggle('open'); drawPentagon(); renderStyle(); }
+  function renderStyle() {
+    const sc = document.getElementById('style-count');
+    if (sc) sc.textContent = writingSamples.length;
+    const el = document.getElementById('style-list');
+    if (!el) return;
+    el.innerHTML = writingSamples.length ? writingSamples.map(s =>
+      `<div class="skill-item"><div><b>${s.name}</b><div class="hint" style="margin-top:2px;">${(s.excerpt||'').slice(0,110)}...</div></div><button onclick="deleteStyle('${s.name.replace(/'/g,"\'")}')" style="color:#f87171;">✕</button></div>`
+    ).join('') : '<div class="hint">No writing samples uploaded yet.</div>';
+  }
+  function uploadStyleFile() {
+    const f = document.getElementById('style-file').files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = async () => {
+      const res = await fetch('/api/writing-style', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: f.name, b64: r.result.split(',')[1] }) });
+      const d = await res.json();
+      writingSamples = d.writing_style || [];
+      document.getElementById('style-file').value = '';
+      renderStyle();
+      showToast('✓ Writing sample uploaded: ' + f.name);
+    };
+    r.readAsDataURL(f);
+  }
+  async function deleteStyle(name) {
+    const res = await fetch('/api/writing-style', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action: 'delete', name }) });
+    const d = await res.json();
+    writingSamples = d.writing_style || [];
+    renderStyle();
+  }
+
+
+  let voiceLab = { enabled: true, answers: [], dims: { formal: 60, serious: 70, direct: 65, enthusiastic: 45, rhythm: 60 }, words: [], round: 0 };
+  let templates = [];
+  let tplUndoStack = [];
+  const BUILTIN_TPLS = [
+    { id: 'b-exec', name: 'Executive ATS Clean (Built-in)', style: { font: 'Calibri, Arial, sans-serif', accent: '#0f172a', pad: '10mm 12mm', h2border: '1.5px solid #0f172a', note: 'Clean ATS standard' } },
+    { id: 'b-mod', name: 'Modern Minimal Blue (Built-in)', style: { font: 'Arial, Helvetica, sans-serif', accent: '#0369a1', pad: '10mm 13mm', h2border: '1.5px solid #0369a1', note: 'Crisp sans-serif accent' } },
+    { id: 'b-ser', name: 'Classic Executive Serif (Built-in)', style: { font: 'Georgia, serif', accent: '#1e293b', pad: '11mm 14mm', h2border: '1px solid #334155', note: 'Traditional consulting serif' } }
+  ];
+  const VOICE_ROUNDS = [
+    ['[Peer] How would you explain your strongest career win to a colleague over coffee?', '[Hiring Manager] In one line, how do you turn technical features into customer value?', '[Client] A client says your solution is too expensive—what is your first reply?'],
+    ['[Peer] Describe a messy project you untangled without blaming anyone.', '[Hiring Manager] Why does cross-industry experience make you better in this role?', '[Client] How do you follow up after a great discovery call?'],
+    ['[Peer] What frustrates you most about bloated corporate jargon?', '[Hiring Manager] Summarize your biggest measurable impact in 20 words.', '[Client] How do you explain a complex product to a non-technical buyer?'],
+    ['[Peer] What is one thing you always double-check before sending a proposal?', '[Hiring Manager] How do you handle a project where the data is incomplete?', '[Client] How do you push back politely when a client asks for an unrealistic deadline?'],
+    ['[Peer] Describe a time you changed your mind after hearing someone else\'s view.', '[Hiring Manager] What kind of team environment brings out your best work?', '[Client] Write a 2-sentence intro email to a VP you have never met.']
+  ];
+  function drawPentagon() {
+    const svg = document.getElementById('vl-pentagon');
+    if (!svg) return;
+    const d = voiceLab.dims || { formal:60, serious:70, direct:65, enthusiastic:45, rhythm:60 };
+    const vals = [d.formal, d.serious, d.direct, d.enthusiastic, d.rhythm];
+    const labels = ['Formal', 'Serious', 'Direct', 'Enthusiastic', 'Concise'];
+    const cx = 110, cy = 108, R = 68;
+    const pt = (i, r) => { const a = -Math.PI/2 + i * 2 * Math.PI / 5; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    let rings = [0.33, 0.66, 1].map(f => `<polygon points="${[0,1,2,3,4].map(i=>pt(i,R*f).join(',')).join(' ')}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`).join('');
+    let axes = [0,1,2,3,4].map(i => { const [x,y] = pt(i,R); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>`; }).join('');
+    let poly = `<polygon points="${vals.map((v,i)=>pt(i, R*(v/100)).join(',')).join(' ')}" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>`;
+    let lbls = labels.map((l,i) => { const [x,y] = pt(i, R+18); return `<text x="${x}" y="${y}" fill="#1e293b" font-size="10" text-anchor="middle" dominant-baseline="middle">${l}</text>`; }).join('');
+    svg.innerHTML = rings + axes + poly + lbls;
+    ['formal','serious','direct','enthusiastic','rhythm'].forEach(k => { const el = document.getElementById('d-'+k); if (el) el.value = d[k]; });
+    const count = (voiceLab.answers?.length || 0) + (writingSamples?.length || 0);
+    const pct = Math.min(100, Math.round(count / 15 * 100));
+    const ptEl = document.getElementById('vl-prog-txt'); if (ptEl) ptEl.textContent = `${count} / 15 samples collected (${pct}%)`;
+    const pbEl = document.getElementById('vl-prog-bar'); if (pbEl) pbEl.style.width = pct + '%';
+    const m = voiceLab.modulation || {};
+    const vmW = document.getElementById('vm-words'); if (vmW) vmW.textContent = (m.total_words_learned || 0).toLocaleString();
+    const vmV = document.getElementById('vm-vocab'); if (vmV) vmV.textContent = `${(voiceLab.vocab_top25||voiceLab.words||[]).length} words · ${(voiceLab.phrases||[]).length} phrases`;
+    const vmM = document.getElementById('vm-mod'); if (vmM) vmM.textContent = m.avg_sentence_words ? `${m.avg_sentence_words} w/s · ${m.short_punch_pct}% punchy` : 'Pending';
+    const vmS = document.getElementById('vm-sent'); if (vmS) vmS.textContent = m.sentiment_balance || 'Pending';
+    const sc = document.getElementById('style-count'); if (sc) sc.textContent = count;
+    const wEl = document.getElementById('vl-words'); if (wEl) wEl.textContent = voiceLab.words?.length ? 'Recurring words: ' + voiceLab.words.join(', ') : 'Answer a round to map your voice.';
+    const qs = VOICE_ROUNDS[(voiceLab.round || 0) % VOICE_ROUNDS.length];
+    [0,1,2].forEach(i => { const q = document.getElementById('vl-q'+(i+1)+'-lbl'); if (q) q.textContent = qs[i]; });
+    const en = document.getElementById('vl-enabled'); if (en) en.checked = voiceLab.enabled !== false;
+    const bl = document.getElementById('vl-blend'); if (bl) { bl.value = voiceLab.blend ?? 75; const bt = document.getElementById('vl-blend-txt'); if (bt) bt.textContent = `${bl.value}% My Style / ${100-bl.value}% ATS Polish`; }
+  }
+  async function submitVoiceRound() {
+    const qs = VOICE_ROUNDS[(voiceLab.round || 0) % VOICE_ROUNDS.length];
+    const answers = [1,2,3].map(i => ({ prompt: qs[i-1], text: document.getElementById('vl-q'+i).value.trim() })).filter(a => a.text);
+    if (!answers.length) return;
+    const res = await fetch('/api/voice-lab', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'submit', answers }) });
+    voiceLab = (await res.json()).voice_lab;
+    [1,2,3].forEach(i => document.getElementById('vl-q'+i).value = '');
+    drawPentagon();
+    showToast('✓ Voice Lab answers saved to memory');
+  }
+  async function correctVoice() {
+    voiceLab.dims = { formal: +document.getElementById('d-formal').value, serious: +document.getElementById('d-serious').value, direct: +document.getElementById('d-direct').value, enthusiastic: +document.getElementById('d-enthusiastic').value, rhythm: +document.getElementById('d-rhythm').value };
+    drawPentagon();
+    await fetch('/api/voice-lab', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'correct', dims: voiceLab.dims }) });
+  }
+  async function toggleVoiceEnabled() {
+    voiceLab.enabled = document.getElementById('vl-enabled').checked;
+    await fetch('/api/voice-lab', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'toggle', enabled: voiceLab.enabled }) });
+  }
+  function toggleTpls() { document.getElementById('tpl-modal').classList.toggle('open'); renderTpls(); }
+  function renderTpls() {
+    const el = document.getElementById('tpl-list');
+    if (!el) return;
+    el.innerHTML = [...BUILTIN_TPLS, ...templates].map(t => `<div class="skill-item"><div><b>${t.name}</b><div class="hint">${t.style.note || ''}</div></div><div style="display:flex;gap:6px;"><button class="primary" onclick='applyTemplate(${JSON.stringify(t.style)})'>Apply</button>${t.id.startsWith('b-') ? '' : `<button onclick="deleteTemplate('${t.id}')" style="color:#f87171;">✕</button>`}</div></div>`).join('');
+  }
+  function applyTemplate(st) {
+    const p = document.getElementById('paper-resume');
+    if (!p) return;
+    tplUndoStack.push({ font: p.style.fontFamily, pad: p.style.padding });
+    p.style.fontFamily = st.font; p.style.padding = st.pad;
+    p.querySelectorAll('h2').forEach(h => { h.style.color = st.accent; h.style.borderBottom = st.h2border; });
+    p.querySelectorAll('h1').forEach(h => h.style.color = st.accent);
+    showToast('✓ Template layout applied (text & comments preserved)');
+  }
+  function undoTemplate() {
+    const prev = tplUndoStack.pop();
+    if (!prev) return;
+    const p = document.getElementById('paper-resume');
+    p.style.fontFamily = prev.font || ''; p.style.padding = prev.pad || '';
+  }
+  function restoreOriginalTemplate() {
+    const p = document.getElementById('paper-resume');
+    p.style.fontFamily = ''; p.style.padding = '';
+    p.querySelectorAll('h1,h2').forEach(h => { h.style.color = ''; h.style.borderBottom = ''; });
+    showToast('✓ Original layout restored');
+  }
+  function uploadTemplate() {
+    const f = document.getElementById('tpl-file').files[0];
+    const name = document.getElementById('tpl-name').value.trim();
+    if (!f && !name) return;
+    const send = async (b64) => {
+      const res = await fetch('/api/templates', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name: name || f.name, file_name: f ? f.name : 'custom.docx', b64 }) });
+      templates = (await res.json()).templates || [];
+      document.getElementById('tpl-name').value = ''; document.getElementById('tpl-file').value = '';
+      renderTpls();
+      showToast('✓ Template uploaded & added to list');
+    };
+    if (f) { const r = new FileReader(); r.onload = () => send(r.result.split(',')[1]); r.readAsDataURL(f); } else send('');
+  }
+  async function deleteTemplate(id) {
+    const res = await fetch('/api/templates', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'delete', id }) });
+    templates = (await res.json()).templates || [];
+    renderTpls();
+  }
+
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    const st = document.getElementById('status');
+    if (st) st.textContent = msg;
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+
+  function updWC(n) {
+    const t = (document.getElementById('vl-q'+n)?.value || '').trim();
+    const w = t ? t.split(/\s+/).length : 0;
+    const el = document.getElementById('wc-'+n);
+    if (el) { el.textContent = `${w} / 300–500 words`; el.style.color = (w >= 300 && w <= 500) ? '#0f766e' : '#475569'; }
+  }
+  async function updateBlend() {
+    const v = +document.getElementById('vl-blend').value;
+    voiceLab.blend = v;
+    const el = document.getElementById('vl-blend-txt');
+    if (el) el.textContent = `${v}% My Style / ${100-v}% ATS Polish`;
+    await fetch('/api/voice-lab', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'blend', blend: v }) });
+  }
+
+
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark');
+    localStorage.setItem('rohan_theme', isDark ? 'dark' : 'light');
+    const b = document.getElementById('theme-btn'); if (b) b.textContent = isDark ? '☀️' : '🌙';
+  }
+  if (localStorage.getItem('rohan_theme') === 'dark') {
+    document.body.classList.add('dark');
+    const b = document.getElementById('theme-btn'); if (b) b.textContent = '☀️';
+  }
+
+
+  function toggleCloud() { document.getElementById('cloud-modal').classList.toggle('open'); }
+  async function runCloud(action) {
+    const repo = document.getElementById('gh-repo').value.trim();
+    const token = document.getElementById('gh-tok').value.trim();
+    const drive_path = document.getElementById('gd-path').value.trim();
+    const msg = document.getElementById('cloud-msg');
+    msg.textContent = '⏳ Syncing...';
+    await fetch('/api/cloud-sync', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'save', repo, token, drive_path }) });
+    const res = await fetch('/api/cloud-sync', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action, repo, token, drive_path, google_token: googleToken, google_client_id: document.getElementById('gd-cid')?.value.trim() || '' }) });
+    const d = await res.json();
+    if (d.error) { msg.textContent = '✗ ' + d.error; return; }
+    msg.textContent = '✓ Synced ' + (d.files || []).length + ' memory files: ' + (d.files || []).join(', ');
+    showToast('✓ Cloud memory synced (' + (d.files || []).length + ' files)');
+    if (action.endsWith('pull')) setTimeout(() => location.reload(), 900);
+  }
+
+  function toggleRight() { const c = document.getElementById("right-panel").classList.toggle("collapsed"); const b = document.getElementById("expand-right-btn"); if (b) b.style.display = c ? "block" : "none"; }
+  async function exportKit(target) { const msg = document.getElementById("cloud-msg"); msg.textContent = "⏳ Exporting App Kit..."; const res = await fetch("/api/export-kit", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ target, repo: document.getElementById("gh-repo").value.trim(), token: document.getElementById("gh-tok").value.trim(), drive_path: document.getElementById("gd-path").value.trim() }) }); const d = await res.json(); msg.textContent = d.error ? ("✗ " + d.error) : ("✓ Exported App Kit (" + d.files.join(", ") + ") — memory/ excluded for privacy!"); showToast(d.error ? d.error : "✓ App Kit exported safely!"); }
+
+  async function detectDrive() {
+    const msg = document.getElementById('cloud-msg');
+    msg.textContent = '⏳ Detecting Google Drive folder...';
+    const res = await fetch('/api/cloud-sync', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'detect_drive' }) });
+    const d = await res.json();
+    if (d.error) { msg.textContent = '✗ ' + d.error; return; }
+    document.getElementById('gd-path').value = d.drive_path;
+    msg.textContent = '✓ Connected to Google Drive: ' + d.drive_path;
+    showToast('✓ Google Drive connected!');
+  }
+
+
+  function toggleGear(e) {
+    if (e) e.stopPropagation();
+    document.getElementById('gear-menu')?.classList.toggle('open');
+  }
+  document.addEventListener('click', () => document.getElementById('gear-menu')?.classList.remove('open'));
+
+
+  let googleToken = localStorage.getItem('cws_google_token') || '';
+  function googleSignIn() {
+    const cid = document.getElementById('gd-cid').value.trim();
+    if (!cid) { alert('Paste your free Google OAuth Client ID first (click "Get Free Client ID ↗" above).'); return; }
+    localStorage.setItem('cws_google_cid', cid);
+    const redir = encodeURIComponent(location.origin + '/');
+    const scope = encodeURIComponent('https://www.googleapis.com/auth/drive.file');
+    location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(cid)}&redirect_uri=${redir}&response_type=token&scope=${scope}`;
+  }
+  (function captureGoogleOAuth(){
+    if (location.hash.includes('access_token=')) {
+      const m = location.hash.match(/access_token=([^&]+)/);
+      if (m) {
+        googleToken = decodeURIComponent(m[1]);
+        localStorage.setItem('cws_google_token', googleToken);
+        history.replaceState(null, '', '/');
+        setTimeout(() => showToast('✓ Signed in to Google Drive!'), 400);
+      }
+    }
+    const savedCid = localStorage.getItem('cws_google_cid');
+    if (savedCid && document.getElementById('gd-cid')) document.getElementById('gd-cid').value = savedCid;
+  })();
+
+  init();
+</script>
+</body>
+</html>
